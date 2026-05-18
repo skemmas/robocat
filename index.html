@@ -1,0 +1,1046 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>RoboCat Protocol</title>
+
+<style>
+:root{
+--bg:#070b12;
+--bg2:#0f1726;
+--card:rgba(255,255,255,0.05);
+--line:rgba(255,255,255,0.08);
+--text:#ecf3ff;
+--muted:#8fa3c7;
+--accent:#5ce1ff;
+--accent2:#8d7dff;
+--danger:#ff4d8d;
+--glow:0 0 25px rgba(92,225,255,.35);
+}
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Inter,system-ui,sans-serif;
+}
+
+html{
+scroll-behavior:smooth;
+}
+
+body{
+background:
+radial-gradient(circle at top left,#14253f 0%,transparent 35%),
+radial-gradient(circle at bottom right,#2b1451 0%,transparent 30%),
+linear-gradient(180deg,#05070c,#090f18 50%,#06080f);
+color:var(--text);
+overflow-x:hidden;
+min-height:100vh;
+}
+
+canvas{
+position:fixed;
+inset:0;
+z-index:-1;
+opacity:.55;
+}
+
+.glow{
+position:fixed;
+width:500px;
+height:500px;
+border-radius:50%;
+background:radial-gradient(circle,var(--accent2),transparent 70%);
+filter:blur(100px);
+opacity:.12;
+z-index:-1;
+animation:floatGlow 12s infinite alternate ease-in-out;
+}
+
+.glow2{
+right:-120px;
+bottom:-120px;
+background:radial-gradient(circle,var(--accent),transparent 70%);
+animation-delay:3s;
+}
+
+@keyframes floatGlow{
+from{transform:translateY(-20px) translateX(0px);}
+to{transform:translateY(40px) translateX(-40px);}
+}
+
+.container{
+width:min(1200px,92%);
+margin:auto;
+}
+
+nav{
+position:fixed;
+top:0;
+left:0;
+width:100%;
+backdrop-filter:blur(16px);
+background:rgba(5,8,14,.45);
+border-bottom:1px solid var(--line);
+z-index:999;
+}
+
+.nav-inner{
+display:flex;
+align-items:center;
+justify-content:space-between;
+padding:18px 0;
+}
+
+.logo{
+font-size:1.4rem;
+font-weight:800;
+letter-spacing:.05em;
+display:flex;
+align-items:center;
+gap:10px;
+}
+
+.logo-dot{
+width:12px;
+height:12px;
+background:var(--accent);
+border-radius:50%;
+box-shadow:var(--glow);
+animation:pulse 2s infinite;
+}
+
+.hero{
+padding-top:140px;
+padding-bottom:110px;
+position:relative;
+}
+
+.hero-grid{
+display:grid;
+grid-template-columns:1.1fr .9fr;
+gap:40px;
+align-items:center;
+}
+
+@media(max-width:900px){
+.hero-grid{
+grid-template-columns:1fr;
+}
+}
+
+.tag{
+display:inline-flex;
+align-items:center;
+gap:10px;
+padding:10px 16px;
+border:1px solid var(--line);
+background:rgba(255,255,255,.03);
+backdrop-filter:blur(14px);
+border-radius:999px;
+margin-bottom:24px;
+font-size:.9rem;
+color:var(--muted);
+}
+
+.live-dot{
+width:10px;
+height:10px;
+background:#47ff93;
+border-radius:50%;
+box-shadow:0 0 15px #47ff93;
+animation:pulse 1.5s infinite;
+}
+
+.hero h1{
+font-size:clamp(3rem,10vw,7rem);
+line-height:.9;
+font-weight:900;
+letter-spacing:-.05em;
+margin-bottom:18px;
+text-shadow:0 0 40px rgba(92,225,255,.25);
+}
+
+.gradient-text{
+background:linear-gradient(90deg,var(--accent),#fff,var(--accent2));
+-webkit-background-clip:text;
+-webkit-text-fill-color:transparent;
+}
+
+.subtitle{
+font-size:1.15rem;
+color:var(--muted);
+max-width:640px;
+line-height:1.7;
+margin-bottom:35px;
+}
+
+.hero-actions{
+display:flex;
+flex-wrap:wrap;
+gap:16px;
+margin-bottom:40px;
+}
+
+.btn{
+padding:16px 26px;
+border-radius:18px;
+border:none;
+cursor:pointer;
+font-weight:700;
+font-size:1rem;
+transition:.25s ease;
+}
+
+.btn-primary{
+background:linear-gradient(90deg,var(--accent),var(--accent2));
+color:#061019;
+box-shadow:var(--glow);
+}
+
+.btn-secondary{
+background:rgba(255,255,255,.05);
+color:var(--text);
+border:1px solid var(--line);
+backdrop-filter:blur(10px);
+}
+
+.btn:hover{
+transform:translateY(-4px) scale(1.02);
+}
+
+.metrics{
+display:grid;
+grid-template-columns:repeat(2,1fr);
+gap:14px;
+}
+
+.metric-card{
+background:var(--card);
+border:1px solid var(--line);
+border-radius:24px;
+padding:20px;
+backdrop-filter:blur(18px);
+position:relative;
+overflow:hidden;
+}
+
+.metric-card::before{
+content:"";
+position:absolute;
+width:120px;
+height:120px;
+background:radial-gradient(circle,var(--accent),transparent 70%);
+opacity:.12;
+top:-40px;
+right:-40px;
+}
+
+.metric-title{
+color:var(--muted);
+font-size:.9rem;
+margin-bottom:8px;
+}
+
+.metric-value{
+font-size:2rem;
+font-weight:800;
+}
+
+.robot-card{
+background:rgba(255,255,255,.04);
+border:1px solid var(--line);
+border-radius:36px;
+padding:30px;
+backdrop-filter:blur(18px);
+position:relative;
+overflow:hidden;
+min-height:540px;
+display:flex;
+align-items:center;
+justify-content:center;
+}
+
+.scanner{
+position:absolute;
+inset:0;
+background:linear-gradient(180deg,transparent,rgba(92,225,255,.08),transparent);
+animation:scan 5s linear infinite;
+pointer-events:none;
+}
+
+@keyframes scan{
+0%{transform:translateY(-100%);}
+100%{transform:translateY(100%);}
+}
+
+.robot-wrap{
+position:relative;
+width:320px;
+height:320px;
+cursor:pointer;
+transition:.25s ease;
+}
+
+.robot-wrap:hover{
+transform:scale(1.03);
+}
+
+.robot-core{
+position:absolute;
+inset:0;
+border-radius:50%;
+background:
+radial-gradient(circle at 30% 30%,#fff,transparent 20%),
+linear-gradient(135deg,#1d2d44,#0e1520);
+border:2px solid rgba(255,255,255,.08);
+box-shadow:
+0 0 40px rgba(92,225,255,.2),
+inset 0 0 40px rgba(255,255,255,.05);
+animation:float 5s ease-in-out infinite;
+}
+
+@keyframes float{
+0%,100%{transform:translateY(0px);}
+50%{transform:translateY(-12px);}
+}
+
+.eye{
+position:absolute;
+width:60px;
+height:60px;
+background:radial-gradient(circle,var(--accent),#0b1824);
+border-radius:50%;
+top:110px;
+box-shadow:0 0 30px var(--accent);
+animation:blink 5s infinite;
+}
+
+.eye.left{left:72px;}
+.eye.right{right:72px;}
+
+@keyframes blink{
+0%,46%,52%,100%{transform:scaleY(1);}
+48%,50%{transform:scaleY(.08);}
+}
+
+.ear{
+position:absolute;
+width:80px;
+height:110px;
+background:linear-gradient(180deg,#20334e,#111826);
+top:-30px;
+clip-path:polygon(50% 0%,0% 100%,100% 100%);
+border:2px solid rgba(255,255,255,.08);
+}
+
+.ear.left{
+left:40px;
+transform:rotate(-12deg);
+}
+
+.ear.right{
+right:40px;
+transform:rotate(12deg);
+}
+
+.mouth{
+position:absolute;
+width:100px;
+height:50px;
+border-bottom:3px solid var(--accent);
+bottom:75px;
+left:50%;
+transform:translateX(-50%);
+border-radius:0 0 50px 50px;
+opacity:.7;
+}
+
+.rings{
+position:absolute;
+inset:-30px;
+border-radius:50%;
+border:1px solid rgba(92,225,255,.12);
+animation:spin 14s linear infinite;
+}
+
+.rings::before,
+.rings::after{
+content:"";
+position:absolute;
+inset:20px;
+border-radius:50%;
+border:1px solid rgba(141,125,255,.12);
+}
+
+.rings::after{
+inset:50px;
+}
+
+@keyframes spin{
+from{transform:rotate(0deg);}
+to{transform:rotate(360deg);}
+}
+
+.section{
+padding:80px 0;
+}
+
+.section-title{
+font-size:2.5rem;
+margin-bottom:20px;
+}
+
+.section-sub{
+color:var(--muted);
+margin-bottom:40px;
+max-width:700px;
+line-height:1.7;
+}
+
+.dashboard-grid{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+gap:20px;
+}
+
+.panel{
+background:var(--card);
+border:1px solid var(--line);
+padding:24px;
+border-radius:24px;
+backdrop-filter:blur(18px);
+position:relative;
+overflow:hidden;
+}
+
+.panel::before{
+content:"";
+position:absolute;
+inset:0;
+background:linear-gradient(130deg,rgba(255,255,255,.06),transparent);
+pointer-events:none;
+}
+
+.panel-label{
+color:var(--muted);
+margin-bottom:12px;
+}
+
+.panel-value{
+font-size:2.1rem;
+font-weight:800;
+}
+
+.progress{
+height:8px;
+background:rgba(255,255,255,.05);
+border-radius:999px;
+overflow:hidden;
+margin-top:16px;
+}
+
+.progress span{
+display:block;
+height:100%;
+width:60%;
+background:linear-gradient(90deg,var(--accent),var(--accent2));
+animation:barMove 4s infinite alternate;
+}
+
+@keyframes barMove{
+from{width:15%;}
+to{width:92%;}
+}
+
+.terminal{
+background:#05090f;
+border:1px solid rgba(92,225,255,.15);
+border-radius:24px;
+padding:24px;
+height:340px;
+overflow:hidden;
+position:relative;
+}
+
+.terminal::before{
+content:"ROBOCAT TERMINAL";
+position:absolute;
+top:12px;
+right:18px;
+font-size:.8rem;
+letter-spacing:.12em;
+color:rgba(255,255,255,.3);
+}
+
+.log{
+font-family:monospace;
+font-size:.95rem;
+margin-bottom:10px;
+color:#7dffc5;
+opacity:.9;
+animation:fadein .3s ease;
+}
+
+@keyframes fadein{
+from{
+opacity:0;
+transform:translateY(6px);
+}
+to{
+opacity:1;
+transform:translateY(0);
+}
+}
+
+.roadmap{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
+gap:24px;
+}
+
+.step{
+background:var(--card);
+border:1px solid var(--line);
+border-radius:28px;
+padding:28px;
+backdrop-filter:blur(18px);
+transition:.25s ease;
+}
+
+.step:hover{
+transform:translateY(-8px);
+border-color:rgba(92,225,255,.4);
+}
+
+.step-num{
+font-size:3rem;
+font-weight:900;
+opacity:.2;
+margin-bottom:14px;
+}
+
+.step h3{
+margin-bottom:12px;
+font-size:1.3rem;
+}
+
+.step p{
+line-height:1.7;
+color:var(--muted);
+}
+
+.token-box{
+display:flex;
+flex-wrap:wrap;
+gap:20px;
+align-items:center;
+justify-content:space-between;
+background:var(--card);
+border:1px solid var(--line);
+padding:28px;
+border-radius:28px;
+backdrop-filter:blur(18px);
+}
+
+.ca{
+font-family:monospace;
+font-size:1rem;
+color:var(--accent);
+word-break:break-all;
+}
+
+footer{
+padding:60px 0;
+text-align:center;
+color:var(--muted);
+font-size:.95rem;
+}
+
+.popup{
+position:fixed;
+bottom:30px;
+right:30px;
+padding:18px 22px;
+background:rgba(7,12,20,.95);
+border:1px solid rgba(92,225,255,.2);
+border-radius:20px;
+backdrop-filter:blur(18px);
+transform:translateY(120px);
+opacity:0;
+transition:.4s ease;
+z-index:9999;
+max-width:320px;
+}
+
+.popup.show{
+transform:translateY(0);
+opacity:1;
+}
+
+.popup strong{
+display:block;
+margin-bottom:6px;
+color:var(--accent);
+}
+
+.whale{
+position:absolute;
+top:20px;
+right:20px;
+padding:10px 14px;
+border-radius:999px;
+background:rgba(255,255,255,.05);
+border:1px solid var(--line);
+font-size:.8rem;
+color:var(--muted);
+animation:pulse 2s infinite;
+}
+
+@keyframes pulse{
+0%,100%{opacity:1;}
+50%{opacity:.55;}
+}
+</style>
+</head>
+
+<body>
+
+<div class="glow"></div>
+<div class="glow glow2"></div>
+
+<canvas id="bg"></canvas>
+
+<nav>
+<div class="container nav-inner">
+<div class="logo">
+<div class="logo-dot"></div>
+<span id="navName">RoboCat</span>
+</div>
+
+<div class="tag">
+<div class="live-dot"></div>
+AUTONOMOUS MEMETIC SYSTEM ONLINE
+</div>
+</div>
+</nav>
+
+<section class="hero">
+<div class="container hero-grid">
+
+<div>
+<div class="tag">
+<div class="live-dot"></div>
+SOLANA RESONANCE NETWORK
+</div>
+
+<h1>
+<span class="gradient-text" id="heroName">RoboCat</span>
+</h1>
+
+<p class="subtitle">
+An autonomous feline intelligence engine designed to monitor timeline volatility detect meme pressure and algorithmically amplify cult formation across the Solana attention layer.
+</p>
+
+<div class="hero-actions">
+<button class="btn btn-primary" id="scanBtn">
+SCAN SIGNAL
+</button>
+
+<button class="btn btn-secondary" id="buyBtn">
+BUY TOKEN
+</button>
+</div>
+
+<div class="metrics">
+<div class="metric-card">
+<div class="metric-title">Neural Purr Frequency</div>
+<div class="metric-value" id="heroMetric1">98%</div>
+</div>
+
+<div class="metric-card">
+<div class="metric-title">Cult Resonance</div>
+<div class="metric-value" id="heroMetric2">74%</div>
+</div>
+</div>
+</div>
+
+<div class="robot-card">
+<div class="whale" id="whaleAlert">
+WHALE SIGNAL DETECTED
+</div>
+
+<div class="scanner"></div>
+
+<div class="robot-wrap" id="mascot">
+<div class="rings"></div>
+
+<div class="robot-core">
+<div class="ear left"></div>
+<div class="ear right"></div>
+
+<div class="eye left"></div>
+<div class="eye right"></div>
+
+<div class="mouth"></div>
+</div>
+</div>
+</div>
+
+</div>
+</section>
+
+<section class="section">
+<div class="container">
+
+<h2 class="section-title">
+RoboCat Intelligence Dashboard
+</h2>
+
+<p class="section-sub">
+RoboCat continuously scans social density fluctuations and emotional liquidity distortions across the internet. Internal systems classify high resonance meme clusters before normal humans detect them.
+</p>
+
+<div class="dashboard-grid">
+
+<div class="panel">
+<div class="panel-label">Narrative Pressure</div>
+<div class="panel-value" id="m1">84%</div>
+<div class="progress"><span></span></div>
+</div>
+
+<div class="panel">
+<div class="panel-label">Meme Velocity</div>
+<div class="panel-value" id="m2">112x</div>
+<div class="progress"><span></span></div>
+</div>
+
+<div class="panel">
+<div class="panel-label">Emotional Liquidity</div>
+<div class="panel-value" id="m3">73%</div>
+<div class="progress"><span></span></div>
+</div>
+
+<div class="panel">
+<div class="panel-label">Cult Formation Rate</div>
+<div class="panel-value" id="m4">9.4/s</div>
+<div class="progress"><span></span></div>
+</div>
+
+<div class="panel">
+<div class="panel-label">Propagation Stability</div>
+<div class="panel-value" id="m5">LOW</div>
+<div class="progress"><span></span></div>
+</div>
+
+<div class="panel">
+<div class="panel-label">Timeline Corruption</div>
+<div class="panel-value" id="m6">ACTIVE</div>
+<div class="progress"><span></span></div>
+</div>
+
+</div>
+
+</div>
+</section>
+
+<section class="section">
+<div class="container">
+
+<h2 class="section-title">
+Live Signal Terminal
+</h2>
+
+<p class="section-sub">
+RoboCat broadcasts autonomous system behavior directly from the resonance core.
+</p>
+
+<div class="terminal" id="terminal"></div>
+
+</div>
+</section>
+
+<section class="section">
+<div class="container">
+
+<h2 class="section-title">
+Roadmap
+</h2>
+
+<p class="section-sub">
+RoboCat development follows adaptive meme intelligence expansion cycles.
+</p>
+
+<div class="roadmap">
+
+<div class="step">
+<div class="step-num">01</div>
+<h3>Train The RoboFeline</h3>
+<p>
+RoboCat consumes timeline fragments and learns which internet behaviors generate maximum emotional instability.
+</p>
+</div>
+
+<div class="step">
+<div class="step-num">02</div>
+<h3>Expand Resonance Grid</h3>
+<p>
+Deploy autonomous meme relays across social feeds while synthetic cat agents increase cult density organically.
+</p>
+</div>
+
+<div class="step">
+<div class="step-num">03</div>
+<h3>Achieve Signal Singularity</h3>
+<p>
+RoboCat begins predicting meme trends before humans invent them causing irreversible timeline dependency.
+</p>
+</div>
+
+</div>
+
+</div>
+</section>
+
+<section class="section">
+<div class="container">
+
+<h2 class="section-title">
+Token Access
+</h2>
+
+<div class="token-box">
+
+<div>
+<div style="color:var(--muted);margin-bottom:10px;">
+CONTRACT ADDRESS
+</div>
+
+<div class="ca" id="caText">
+8RoboCatX7m3SignalPurr999SolanaAIpump
+</div>
+</div>
+
+<div style="display:flex;gap:14px;flex-wrap:wrap;">
+<button class="btn btn-primary" id="copyBtn">
+COPY CA
+</button>
+
+<button class="btn btn-secondary" id="buyBtn2">
+OPEN PUMPFUN
+</button>
+</div>
+
+</div>
+
+</div>
+</section>
+
+<footer>
+<div class="container">
+RoboCat Protocol • Autonomous Memetic Infrastructure • Signal Integrity Unverified
+</div>
+</footer>
+
+<div class="popup" id="popup">
+<strong>RESONANCE WARNING</strong>
+<span id="popupText">
+Cult activity increasing
+</span>
+</div>
+
+<script>
+const CONFIG = {
+tokenName: "RoboCat",
+ticker: "$ROBO",
+contractAddress: "8RoboCatX7m3SignalPurr999SolanaAIpump",
+buyLink: "https://pump.fun/coin/8RoboCatX7m3SignalPurr999SolanaAIpump"
+};
+
+document.getElementById("heroName").textContent = CONFIG.tokenName;
+document.getElementById("navName").textContent = CONFIG.tokenName;
+document.getElementById("caText").textContent = CONFIG.contractAddress;
+
+document.getElementById("buyBtn").onclick = () => {
+window.open(CONFIG.buyLink,"_blank");
+};
+
+document.getElementById("buyBtn2").onclick = () => {
+window.open(CONFIG.buyLink,"_blank");
+};
+
+document.getElementById("copyBtn").onclick = async () => {
+await navigator.clipboard.writeText(CONFIG.contractAddress);
+showPopup("Contract copied to neural memory");
+};
+
+const metricTargets = [
+["m1",()=>Math.floor(Math.random()*30+70)+"%"],
+["m2",()=>Math.floor(Math.random()*120+40)+"x"],
+["m3",()=>Math.floor(Math.random()*40+55)+"%"],
+["m4",()=> (Math.random()*12).toFixed(1)+"/s"],
+["m5",()=>["LOW","ELEVATED","VOLATILE","STABLE"][Math.floor(Math.random()*4)]],
+["m6",()=>["ACTIVE","CONTAINED","ESCALATING"][Math.floor(Math.random()*3)]]
+];
+
+setInterval(()=>{
+metricTargets.forEach(m=>{
+document.getElementById(m[0]).textContent = m[1]();
+});
+
+document.getElementById("heroMetric1").textContent =
+Math.floor(Math.random()*30+70)+"%";
+
+document.getElementById("heroMetric2").textContent =
+Math.floor(Math.random()*30+60)+"%";
+
+},1800);
+
+const logs = [
+"SIGNAL DETECTED",
+"CULT ACTIVITY RISING",
+"FELINE NODE SYNCHRONIZED",
+"MEMETIC PRESSURE INCREASING",
+"TIMELINE INSTABILITY FOUND",
+"NEURAL PURR ENGINE ONLINE",
+"WHALE MOVEMENT DETECTED",
+"PROPAGATION CLUSTER ACTIVE",
+"ATTENTION GRID OVERLOADED",
+"RESONANCE THRESHOLD REACHED",
+"ALGORITHMIC CATNIP DEPLOYED",
+"SENTIMENT CASCADE CONFIRMED",
+"SCANNING INTERNET CONSCIOUSNESS",
+"LOADING AUTONOMOUS FEED DRIVERS",
+"ROBOCAT WATCHING QUIETLY"
+];
+
+const terminal = document.getElementById("terminal");
+
+function addLog(){
+const div = document.createElement("div");
+div.className = "log";
+
+const now = new Date().toLocaleTimeString();
+
+div.innerHTML = "&gt; [" + now + "] " +
+logs[Math.floor(Math.random()*logs.length)];
+
+terminal.prepend(div);
+
+while(terminal.children.length > 18){
+terminal.removeChild(terminal.lastChild);
+}
+}
+
+setInterval(addLog,900);
+
+for(let i=0;i<10;i++){
+addLog();
+}
+
+const popupMessages = [
+"Whale wallet entered resonance field",
+"Timeline pressure increasing",
+"RoboCat detected emotional liquidity",
+"Attention cascade forming",
+"Signal density rising rapidly",
+"Autonomous cult synchronization active"
+];
+
+function showPopup(msg){
+const popup = document.getElementById("popup");
+document.getElementById("popupText").textContent = msg;
+popup.classList.add("show");
+
+setTimeout(()=>{
+popup.classList.remove("show");
+},3200);
+}
+
+setInterval(()=>{
+showPopup(
+popupMessages[Math.floor(Math.random()*popupMessages.length)]
+);
+},12000);
+
+let mascotClicks = 0;
+
+document.getElementById("mascot").addEventListener("click",()=>{
+mascotClicks++;
+
+if(mascotClicks === 5){
+showPopup("Hidden protocol unlocked: ROBOCAT PURR MATRIX");
+document.body.style.filter = "hue-rotate(40deg)";
+}
+
+if(mascotClicks === 10){
+showPopup("RoboCat has accepted your consciousness");
+document.body.style.filter = "hue-rotate(120deg)";
+}
+});
+
+const canvas = document.getElementById("bg");
+const ctx = canvas.getContext("2d");
+
+canvas.width = innerWidth;
+canvas.height = innerHeight;
+
+let particles = [];
+
+for(let i=0;i<120;i++){
+particles.push({
+x:Math.random()*canvas.width,
+y:Math.random()*canvas.height,
+r:Math.random()*2+1,
+dx:(Math.random()-.5)*0.4,
+dy:(Math.random()-.5)*0.4
+});
+}
+
+function animate(){
+ctx.clearRect(0,0,canvas.width,canvas.height);
+
+particles.forEach(p=>{
+p.x += p.dx;
+p.y += p.dy;
+
+if(p.x<0||p.x>canvas.width)p.dx*=-1;
+if(p.y<0||p.y>canvas.height)p.dy*=-1;
+
+ctx.beginPath();
+ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+ctx.fillStyle = "rgba(92,225,255,.7)";
+ctx.fill();
+});
+
+for(let a=0;a<particles.length;a++){
+for(let b=a+1;b<particles.length;b++){
+const dx = particles[a].x - particles[b].x;
+const dy = particles[a].y - particles[b].y;
+const dist = Math.sqrt(dx*dx+dy*dy);
+
+if(dist < 120){
+ctx.beginPath();
+ctx.moveTo(particles[a].x,particles[a].y);
+ctx.lineTo(particles[b].x,particles[b].y);
+ctx.strokeStyle = "rgba(92,225,255,"+(1-dist/120)*0.12+")";
+ctx.stroke();
+}
+}
+}
+
+requestAnimationFrame(animate);
+}
+
+animate();
+
+window.addEventListener("resize",()=>{
+canvas.width = innerWidth;
+canvas.height = innerHeight;
+});
+</script>
+
+</body>
+</html>
